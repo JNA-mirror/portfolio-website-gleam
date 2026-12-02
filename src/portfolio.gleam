@@ -22,8 +22,9 @@ pub fn main() {
 // MODEL -----------------------------------------------------------------------
 
 pub type Route {
-  Wibble
-  Wobble
+  Programming
+  Art2d
+  Art3d
 }
 
 pub fn init(_) -> #(Route, Effect(Msg)) {
@@ -32,9 +33,10 @@ pub fn init(_) -> #(Route, Effect(Msg)) {
     |> result.map(fn(uri) { uri.path_segments(uri.path) })
     |> fn(path) {
       case path {
-        Ok(["wibble"]) -> Wibble
-        Ok(["wobble"]) -> Wobble
-        _ -> Wibble
+        Ok(["Programming"]) -> Programming
+        Ok(["Art2d"]) -> Art2d
+        Ok(["Art3d"]) -> Art3d
+        _ -> Programming
       }
     }
 
@@ -43,10 +45,12 @@ pub fn init(_) -> #(Route, Effect(Msg)) {
 
 fn on_url_change(uri: Uri) -> Msg {
   case uri.path_segments(uri.path) {
-    ["wibble"] -> OnRouteChange(Wibble)
-    ["wobble"] -> OnRouteChange(Wobble)
-    _ -> OnRouteChange(Wibble)
+    ["Programming"] -> OnRouteChange(Programming)
+    ["Art2d"] -> OnRouteChange(Art2d)
+    ["Art3d"] -> OnRouteChange(Art3d)
+    _ -> OnRouteChange(Programming)
   }
+
 }
 
 pub type Msg {
@@ -70,14 +74,30 @@ fn view(route: Route) -> Element(Msg) {
     NavItem("About", "/about"),
   ]
 
+  let route_links = [
+     NavItem("Programming", "/Programming"),
+     NavItem("Drawing and 2d Art", "/Art2d"),
+     NavItem("Modelling, Shading and 3d Art", "/Art3d"),
+   ]
+
   html.div([], [
     navbar("JNA Portfolio", nav_links),
 
+    hero_section(
+          "Portfolio Medienproduktion",
+          "Exzelenz vom Design bis zum Code und darüber hinaus. Kunst und Entwiccklung vereint.",
+          "/Bildschirmfoto vom 2025-06-25 22-42-05.png",
+          "Logo",
+        ),
+
+    navbar("Redirect", route_links),
 
     case route {
-      Wibble -> html.h1([], [element.text("You're on wibble")])
-      Wobble -> html.h1([], [element.text("You're on wobble")])
+      Programming -> html.h1([], [element.text("You're on Programming")])
+      Art2d -> html.h1([], [element.text("You're on 2d Art")])
+      Art3d -> html.h1([], [element.text("You're on 3d Art")])
     },
+
 
     footer(),
   ])
@@ -129,4 +149,53 @@ pub fn footer() -> Element(msg) {
       ]),
     ]),
   ])
+}
+
+
+pub fn hero_section(
+  title: String,
+  subtitle: String,
+  image_url: String,
+  image_alt: String,
+) -> Element(msg) {
+  html.section(
+    [class("hero-container bg-slate-50 py-16 px-6 lg:px-16")],
+    [
+      html.div(
+        [
+          class(
+            "max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center",
+          ),
+        ],
+        [
+          // Linke Spalte: Hero-Bild
+          html.div([class("hero-image-wrapper")], [
+            html.img([
+              attribute.src(image_url),
+              attribute.alt(image_alt),
+              class(
+                "w-full h-auto rounded-2xl shadow-xl object-cover aspect-[4/3]",
+              ),
+            ]),
+          ]),
+          // Rechte Spalte: Text & Call-to-Action
+          html.div([class("hero-content space-y-6")], [
+            html.h1(
+              [
+                class(
+                  "text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900",
+                ),
+              ],
+              [html.text(title)],
+            ),
+            html.p([class("text-lg text-slate-600 leading-relaxed")], [
+              html.text(subtitle),
+            ]),
+
+          ]),
+
+        ],
+      ),
+    ],
+  )
 }
